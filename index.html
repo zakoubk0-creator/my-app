@@ -1,43 +1,221 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>تطبيقي الأول</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post-Loss Filter</title>
   <style>
+    * { box-sizing: border-box; }
     body {
-      font-family: sans-serif;
-      background-color: #111;
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
       margin: 0;
-      gap: 16px;
+      padding: 20px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0e1116;
+      color: #f3f4f6;
+      line-height: 1.6;
     }
-    button {
-      padding: 12px 24px;
-      font-size: 16px;
-      border: none;
-      border-radius: 8px;
-      background-color: #2563eb;
-      color: #fff;
+    .container {
+      max-width: 580px;
+      margin: 0 auto;
+      background: #161b22;
+      border: 1px solid #2b313a;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .lang-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .lang-box label {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      white-space: nowrap;
+    }
+    select {
+      flex: 1;
+      background: #0e1116;
+      color: #f3f4f6;
+      border: 1px solid #343d48;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    select:focus {
+      border-color: #3b82f6;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.38rem;
+    }
+    .subtitle {
+      margin: 0 0 20px;
+      color: #9ca3af;
+      font-size: 0.92rem;
+    }
+    .step {
+      margin-bottom: 18px;
+    }
+    .step-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 0.98rem;
+      color: #e5e7eb;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .opt-btn {
+      background: #1f2630;
+      color: #e5e7eb;
+      border: 1px solid #343d48;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
       cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .opt-btn.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+      font-weight: 600;
+    }
+    .submit-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: #16a34a;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .status-note {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #9ca3af;
+      min-height: 18px;
+    }
+    .result {
+      display: none;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #2b313a;
+    }
+    .card {
+      background: #0e1116;
+      border: 1px solid #282e37;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-label {
+      font-size: 0.82rem;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+    .card-text {
+      font-size: 0.96rem;
+      color: #f9fafb;
+    }
+    .reset-btn {
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      color: #9ca3af;
+      border: 1px solid #343d48;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
     }
   </style>
 </head>
 <body>
-  <h1 id="status">التطبيق جاهز</h1>
-  <button onclick="runAction()">اضغط للتجربة</button>
+  <div class="container">
+    <div class="top-bar">
+      <div class="lang-box">
+        <label for="langSelect" id="langLabel">Language:</label>
+        <select id="langSelect"></select>
+      </div>
+    </div>
+
+    <h1 id="titleEl">Post-Loss Filter</h1>
+    <p class="subtitle" id="subtitleEl">Separate reality from the shock of the moment before making your next move.</p>
+
+    <div class="step">
+      <div class="step-title" id="q1Title">1. What kind of situation is this?</div>
+      <div class="options" id="typeOptions">
+        <button class="opt-btn active" data-val="competition" id="optComp">Lost competition</button>
+        <button class="opt-btn" data-val="effort" id="optEffort">Wasted effort or work</button>
+        <button class="opt-btn" data-val="decision" id="optDecision">Bad decision or mistake</button>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-title" id="q2Title">2. How big is the real impact right now?</div>
+      <div class="options" id="impactOptions">
+        <button class="opt-btn" data-val="low" id="optLow">Low</button>
+        <button class="opt-btn active" data-val="medium" id="optMedium">Medium</button>
+        <button class="opt-btn" data-val="high" id="optHigh">High</button>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-title" id="q3Title">3. Is there still something to build on?</div>
+      <div class="options" id="salvageOptions">
+        <button class="opt-btn active" data-val="yes" id="optYes">Clearly yes</button>
+        <button class="opt-btn" data-val="partial" id="optPartial">Partially</button>
+        <button class="opt-btn" data-val="no" id="optNo">Almost none right now</button>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="analyzeBtn">Filter Situation Now</button>
+    <div class="status-note" id="statusNote"></div>
+
+    <div class="result" id="resultBox">
+      <div class="card">
+        <div class="card-label" id="stopLabel">Stop right now:</div>
+        <div class="card-text" id="stopText"></div>
+      </div>
+      <div class="card">
+        <div class="card-label" id="realityLabel">Reality to anchor on:</div>
+        <div class="card-text" id="realityText"></div>
+      </div>
+      <div class="card">
+        <div class="card-label" id="actionLabel">One practical step now:</div>
+        <div class="card-text" id="actionText"></div>
+      </div>
+      <button class="reset-btn" id="resetBtn">Reset Filter</button>
+    </div>
+  </div>
 
   <script>
-    let count = 0;
-    function runAction() {
-      count++;
-      document.getElementById("status").textContent = "عدد الضغطات: " + count;
-    }
-  </script>
-</body>
-</html>
+    const RTL_LANGS = new Set(["ar", "arc", "az-arab", "bal", "bft", "bqi", "brh", "chg", "ckb", "dv", "fa", "glk", "ha-arab", "he", "khw", "kk-arab", "ks", "ku-arab", "lrc", "luz", "mzn", "nqo", "ota", "pa-arab", "pal", "pnb", "ps", "sd", "skr", "syc", "syr", "taq", "tg-arab", "tk-arab", "ug", "ur", "uz-arab", "yi", "zza"]);
+
+    const WORLD_LANGUAGES = [
+      { code: "en", name: "English (Default)" },
+      { code: "ar", name: "العربية (Arabic)" },
+      { code: "es", name: "Español (Spanish)" },
+      { code: "fr", name: "Français (French)" },
+      { code: "de", name: "Deutsch (German)" },
+      { code: "pt", name: "Português (Portuguese)" },
+      { code: "ru", name: "Русский (Russian)" },
+      { code: "ja", name: "日本語 (Japanese)" },
+      { code: "ko", name: "한국어 (Korean)" },
+      { code: "zh-CN", name: "简体中文 (
+  
