@@ -5,96 +5,145 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Post-Loss Filter</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 20px;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0e1116;
-      color: #f3f4f6;
-      line-height: 1.6;
+    *{box-sizing:border-box}
+    body{margin:0;padding:18px;font-family:system-ui,sans-serif;background:#0e1116;color:#f3f4f6;line-height:1.6}
+    .box{max-width:540px;margin:0 auto;background:#161b22;border:1px solid #2b313a;border-radius:14px;padding:18px}
+    .row{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+    select{flex:1;background:#0e1116;color:#fff;border:1px solid #343d48;border-radius:8px;padding:8px}
+    h1{margin:0 0 6px;font-size:1.3rem}
+    .sub{margin:0 0 16px;color:#9ca3af;font-size:.9rem}
+    .q{margin-bottom:14px}
+    .qt{font-weight:700;margin-bottom:6px;font-size:.95rem}
+    .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+    .opt{background:#1f2630;color:#e5e7eb;border:1px solid #343d48;border-radius:8px;padding:9px;cursor:pointer;font-size:.88rem}
+    .opt.active{background:#2563eb;border-color:#3b82f6;color:#fff}
+    .go{width:100%;padding:12px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;margin-top:6px}
+    .res{display:none;margin-top:16px;padding-top:14px;border-top:1px solid #2b313a}
+    .card{background:#0e1116;border:1px solid #282e37;border-radius:10px;padding:12px;margin-bottom:10px}
+    .lbl{font-size:.8rem;color:#9ca3af}
+    .reset{width:100%;padding:9px;background:0;color:#9ca3af;border:1px solid #343d48;border-radius:8px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="row">
+      <label id="lLang" for="lang">Language:</label>
+      <select id="lang">
+        <option value="en" selected>English</option>
+        <option value="fr">Français</option>
+        <option value="ar">العربية</option>
+        <option value="es">Español</option>
+        <option value="de">Deutsch</option>
+      </select>
+    </div>
+    <h1 id="tTitle">Post-Loss Filter</h1>
+    <p class="sub" id="tSub">Separate reality from the shock of the moment.</p>
+
+    <div class="q">
+      <div class="qt" id="q1">1. Situation type?</div>
+      <div class="opts" id="g1">
+        <button type="button" class="opt active" data-v="c" id="o1a">Lost competition</button>
+        <button type="button" class="opt" data-v="e" id="o1b">Wasted effort</button>
+        <button type="button" class="opt" data-v="d" id="o1c">Bad decision</button>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="qt" id="q2">2. Real impact now?</div>
+      <div class="opts" id="g2">
+        <button type="button" class="opt" data-v="l" id="o2a">Low</button>
+        <button type="button" class="opt active" data-v="m" id="o2b">Medium</button>
+        <button type="button" class="opt" data-v="h" id="o2c">High</button>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="qt" id="q3">3. Something left to build on?</div>
+      <div class="opts" id="g3">
+        <button type="button" class="opt active" data-v="y" id="o3a">Yes</button>
+        <button type="button" class="opt" data-v="p" id="o3b">Partially</button>
+        <button type="button" class="opt" data-v="n" id="o3c">Almost none</button>
+      </div>
+    </div>
+
+    <button type="button" class="go" id="btnGo">Filter Now</button>
+
+    <div class="res" id="res">
+      <div class="card"><div class="lbl" id="lStop">Stop now:</div><div id="rStop"></div></div>
+      <div class="card"><div class="lbl" id="lReal">Reality:</div><div id="rReal"></div></div>
+      <div class="card"><div class="lbl" id="lAct">Next step:</div><div id="rAct"></div></div>
+      <button type="button" class="reset" id="btnReset">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    const D = {
+      en: { dir:"ltr", lang:"Language:", title:"Post-Loss Filter", sub:"Separate reality from the shock of the moment.", q1:"1. Situation type?", o1a:"Lost competition", o1b:"Wasted effort", o1c:"Bad decision", q2:"2. Real impact now?", o2a:"Low", o2b:"Medium", o2c:"High", q3:"3. Something left to build on?", o3a:"Yes", o3b:"Partially", o3c:"Almost none", go:"Filter Now", lStop:"Stop now:", lReal:"Reality:", lAct:"Next step:", reset:"Reset",
+        s:{c:"Stop replaying the moment or blaming yourself beyond the facts.",e:"Stop spiraling or burning remaining energy in anger.",d:"Stop trying to patch a mistake with an impulsive move."},
+        r:{l:"Damage is limited; this is one round, not the end.",m:"Real loss exists, but your core foundation is still intact.",h:"Impact is heavy; stay calm and review strictly."},
+        a:{y:"Write one lesson or remaining asset and take one small step today.",p:"Separate what can be saved in 24h from the rest.",n:"Pause briefly to lower pressure, then note the root cause."}
+      },
+      fr: { dir:"ltr", lang:"Langue :", title:"Filtre Après Perte", sub:"Séparez la réalité du choc de l'instant.", q1:"1. Type de situation ?", o1a:"Défaite", o1b:"Effort perdu", o1c:"Mauvais choix", q2:"2. Impact réel ?", o2a:"Faible", o2b:"Moyen", o2c:"Élevé", q3:"3. Base restante ?", o3a:"Oui", o3b:"Partiellement", o3c:"Presque rien", go:"Filtrer", lStop:"Arrêter :", lReal:"Réalité :", lAct:"Action :", reset:"Réinitialiser",
+        s:{c:"Arrêtez de rejouer la scène ou de vous accabler.",e:"Arrêtez de gaspiller votre énergie dans la colère.",d:"Évitez de corriger une erreur par un geste impulsif."},
+        r:{l:"L'impact est limité ; ce n'est qu'une étape.",m:"La perte est réelle mais la base tient encore.",h:"L'impact est lourd ; gardez le calme et analysez."},
+        a:{y:"Notez une leçon ou un acquis et faites un petit pas aujourd'hui.",p:"Isolez ce qui peut être sauvé sous 24h.",n:"Faites une pause puis notez la cause profonde."}
+      },
+      ar: { dir:"rtl", lang:"اللغة:", title:"تصفية ما بعد الخسارة", sub:"افصل الواقع عن صدمة اللحظة.", q1:"1. نوع الموقف؟", o1a:"خسارة منافسة", o1b:"ضياع جهد", o1c:"قرار خاطئ", q2:"2. الأثر الفعلي الآن؟", o2a:"محدود", o2b:"متوسط", o2c:"كبير", q3:"3. هل يوجد ما يُبنى عليه؟", o3a:"نعم", o3b:"جزئياً", o3c:"شبه منعدم", go:"تصفية الآن", lStop:"توقف عن:", lReal:"الواقع:", lAct:"الخطوة التالية:", reset:"إعادة ضبط",
+        s:{c:"توقف عن إعادة اللقطة في ذهنك أو جلد نفسك.",e:"توقف عن استنزاف طاقتك في الغضب والإحباط.",d:"توقف عن ترقيع الخطأ بقرار متسرع جديد."},
+        r:{l:"الضرر محدود؛ هذه جولة وليست النهاية.",m:"هناك خسارة حقيقية لكن الأساس ما زال قائماً.",h:"الأثر كبير؛ التزم الهدوء وراجع بدقة."},
+        a:{y:"سجّل درساً واحداً أو ما بقي بيدك وابدأ بخطوة صغيرة اليوم.",p:"افصل ما يمكن إنقاذه خلال 24 ساعة عن الباقي.",n:"خذ استراحة قصيرة ثم اكتب السبب الجذري."}
+      },
+      es: { dir:"ltr", lang:"Idioma:", title:"Filtro Post-Pérdida", sub:"Separa la realidad del golpe del momento.", q1:"1. Tipo de situación?", o1a:"Pérdida en reto", o1b:"Esfuerzo perdido", o1c:"Mal decisión", q2:"2. Impacto real?", o2a:"Bajo", o2b:"Medio", o2c:"Alto", q3:"3. Queda base?", o3a:"Sí", o3b:"Parcialmente", o3c:"Casi nada", go:"Filtrar", lStop:"Detener:", lReal:"Realidad:", lAct:"Paso:", reset:"Reiniciar",
+        s:{c:"Deja de repetir la escena o culparte de más.",e:"Deja de gastar energía en frustración o ira.",d:"Evita tapar un error con un movimiento impulsivo."},
+        r:{l:"El daño es limitado; es solo una ronda.",m:"Hay pérdida real, pero la base sigue firme.",h:"El impacto es fuerte; mantén calma y revisa."},
+        a:{y:"Anota un aprendizaje o recurso y da un paso hoy.",p:"Separa lo rescatable en 24h del resto.",n:"Haz una pausa breve y anota la causa raíz."}
+      },
+      de: { dir:"ltr", lang:"Sprache:", title:"Nach-Verlust-Filter", sub:"Trenne Realität vom Schock des Moments.", q1:"1. Situationstyp?", o1a:"Niederlage", o1b:"Verlorene Mühe", o1c:"Fehlentscheidung", q2:"2. Reale Wirkung?", o2a:"Gering", o2b:"Mittel", o2c:"Hoch", q3:"3. Basis vorhanden?", o3a:"Ja", o3b:"Teilweise", o3c:"Kaum etwas", go:"Filtern", lStop:"Stoppen:", lReal:"Realität:", lAct:"Schritt:", reset:"Zurücksetzen",
+        s:{c:"Hör auf, die Szene im Kopf abzuspielen.",e:"Verpuffe keine Energie in Wut oder Frust.",d:"Überdecke Fehler nicht mit schnellen Aktionen."},
+        r:{l:"Der Schaden ist begrenzt; nur ein Schritt.",m:"Verlust ist real, aber die Basis steht noch.",h:"Wirkung ist stark; bleib ruhig und prüfe klar."},
+        a:{y:"Notiere eine Erkenntnis und mach heute einen kleinen Schritt.",p:"Trenne in 24h Rettenderes vom Rest.",n:"Mach kurz Pause und notiere die Ursache."}
+      }
+    };
+
+    let lang = "en";
+    const st = { g1:"c", g2:"m", g3:"y" };
+
+    function renderRes(){
+      const d = D[lang] || D.en;
+      rStop.textContent = d.s[st.g1];
+      rReal.textContent = d.r[st.g2];
+      rAct.textContent = d.a[st.g3];
     }
-    .container {
-      max-width: 560px;
-      margin: 0 auto;
-      background: #161b22;
-      border: 1px solid #2b313a;
-      border-radius: 16px;
-      padding: 20px;
+
+    function setLang(code){
+      lang = D[code] ? code : "en";
+      const d = D[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      lLang.textContent = d.lang; tTitle.textContent = d.title; tSub.textContent = d.sub;
+      q1.textContent = d.q1; o1a.textContent = d.o1a; o1b.textContent = d.o1b; o1c.textContent = d.o1c;
+      q2.textContent = d.q2; o2a.textContent = d.o2a; o2b.textContent = d.o2b; o2c.textContent = d.o2c;
+      q3.textContent = d.q3; o3a.textContent = d.o3a; o3b.textContent = d.o3b; o3c.textContent = d.o3c;
+      btnGo.textContent = d.go; lStop.textContent = d.lStop; lReal.textContent = d.lReal; lAct.textContent = d.lAct; btnReset.textContent = d.reset;
+      if (res.style.display === "block") renderRes();
     }
-    .lang-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      margin-bottom: 16px;
-    }
-    .lang-box label {
-      font-size: 0.9rem;
-      color: #9ca3af;
-      white-space: nowrap;
-    }
-    select {
-      flex: 1;
-      background: #0e1116;
-      color: #f3f4f6;
-      border: 1px solid #343d48;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.92rem;
-    }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 1.38rem;
-    }
-    .subtitle {
-      margin: 0 0 20px;
-      color: #9ca3af;
-      font-size: 0.92rem;
-    }
-    .step {
-      margin-bottom: 18px;
-    }
-    .step-title {
-      font-weight: 700;
-      margin-bottom: 8px;
-      font-size: 0.98rem;
-      color: #e5e7eb;
-    }
-    .options {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 8px;
-    }
-    .opt-btn {
-      background: #1f2630;
-      color: #e5e7eb;
-      border: 1px solid #343d48;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    .opt-btn.active {
-      background: #2563eb;
-      border-color: #3b82f6;
-      color: #fff;
-      font-weight: 600;
-    }
-    .submit-btn {
-      width: 100%;
-      margin-top: 8px;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      background: #16a34a;
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .result {
-      display: none;
-      margin-top: 22px;
-      padding-top: 18px;
-    
+
+    document.getElementById("lang").addEventListener("change", e => setLang(e.target.value));
+
+    ["g1","g2","g3"].forEach(id => {
+      document.querySelectorAll("#" + id + " .opt").forEach(b => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("#" + id + " .opt").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          st[id] = b.dataset.v;
+        });
+      });
+    });
+
+    btnGo.addEventListener("click", () => { renderRes(); res.style.display = "block"; });
+    btnReset.addEventListener("click", () => { res.style.display = "none"; });
+    setLang("en");
+  </script>
+</body>
+          </html>
+  
